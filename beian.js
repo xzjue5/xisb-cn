@@ -83,10 +83,14 @@
      * - <title> 标签中如含有 PHP 占位会被替换
      * - 页面底部备案号区域会自动填充
      */
+    // 搜索引擎爬虫不覆盖标题：静态 HTML 里的 SEO 标题留给抓取端，
+    // 真人浏览器（含备案审核人员）才用备案登记名覆盖
+    var is_bot = /bot|crawl|spider|slurp|mediapartners|adsbot|baidu|sogou|yisou|bytestight|bytespider|360spider|haosou/i.test(navigator.userAgent);
+
     function applySiteInfo() {
-        // 设置标题 —— 始终用当前域名对应的标题覆盖
+        // 设置标题 —— 仅真人浏览器覆盖；爬虫保留静态 SEO 标题
         var titleTag = document.getElementsByTagName('title')[0];
-        if (titleTag) {
+        if (titleTag && !is_bot) {
             titleTag.textContent = site_info.title;
         }
 
