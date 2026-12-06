@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿里云服务器绑定已备案二级域名教程_九云DNS</title>
+<meta name="description" content="手把手教程：在九云DNS申请已备案二级域名并绑定阿里云服务器。主域名已完成ICP备案，二级域名无需单独备案，A/CNAME解析自动同步阿里云云解析DNS，含验证解析与安全组配置步骤。">
+<meta name="keywords" content="阿里云备案域名,阿里云域名解析,已备案域名绑定阿里云,二级域名解析,A记录,CNAME记录">
+<meta name="dateUpdate" content="2026-12-03">
+<link rel="canonical" href="https://www.9dns.cn/guide/aliyun">
+<link rel="icon" href="https://www.9dns.cn/uploads/site/1789479967611115534_eb118ef951e177029012424e.ico" type="image/x-icon">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HowTo","name":"如何在阿里云服务器上绑定已备案二级域名","description":"从申请已备案二级域名到阿里云服务器完成绑定访问的完整流程。"," totalTime":"PT15M","step":[{"@type":"HowToStep","position":1,"name":"注册并登录","text":"注册九云DNS账号并进入用户中心。"},{"@type":"HowToStep","position":2,"name":"选择已备案域名","text":"在域名列表选择一个已备案域名：共享分发按前缀分配，整租独享全部前缀空间。"},{"@type":"HowToStep","position":3,"name":"提交解析记录","text":"选择记录类型 A（记录值填服务器公网 IP）或 CNAME（记录值填目标域名），主机记录填你要的前缀。"},{"@type":"HowToStep","position":4,"name":"自动同步阿里云","text":"提交后系统自动把解析写入阿里云云解析 DNS，无需手动到阿里云控制台添加记录。"},{"@type":"HowToStep","position":5,"name":"验证解析生效","text":"用 ping 或 nslookup 查询该二级域名，返回你的服务器 IP 即已生效；刚提交时受 TTL 缓存影响可能有短暂延迟。"},{"@type":"HowToStep","position":6,"name":"配置阿里云服务器","text":"在阿里云安全组放行 80/443 端口，Web 服务（Nginx / Apache / 应用）绑定该域名，浏览器访问验证。"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"首页","item":"https://www.9dns.cn/"},
+{"@type":"ListItem","position":2,"name":"常见问题","item":"https://www.9dns.cn/guide/faq"},
+{"@type":"ListItem","position":3,"name":"阿里云绑定教程","item":"https://www.9dns.cn/guide/aliyun"}]}
+</script>
+<style>
+:root{--brand:#2563eb;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.75}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.hd{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-size:20px;font-weight:700;color:var(--brand);text-decoration:none}
+.hd nav a{color:var(--muted);text-decoration:none;margin-left:20px;font-size:14px}
+.hd nav a:hover{color:var(--brand)}
+.crumb{font-size:13px;color:var(--muted);padding:16px 0 0}
+.crumb a{color:var(--muted);text-decoration:none}
+h1{font-size:28px;margin:12px 0 8px}
+.lead{color:var(--muted);font-size:15px;margin-bottom:28px}
+.step{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:16px;padding:20px 24px;display:flex;gap:16px}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.step h2{font-size:17px;margin-bottom:8px}
+.step p{color:#334155;font-size:15px}
+.step code{background:#f1f5f9;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:13px}
+.note{margin:24px 0;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:16px 24px;font-size:14px;color:#92400e}
+.more{margin:32px 0;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:20px 24px}
+.more h2{font-size:16px;margin-bottom:8px}
+.more a{color:var(--brand);text-decoration:none;font-weight:600}
+.guide-nav{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.guide-nav a{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 16px;color:var(--ink);text-decoration:none;font-size:14px}
+.guide-nav a:hover{border-color:var(--brand);color:var(--brand)}
+footer{border-top:1px solid var(--line);background:#fff;margin-top:40px}
+footer .wrap{padding:24px 20px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--brand)}
+@media(max-width:640px){h1{font-size:22px}.hd nav a{margin-left:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <a class="brand" href="https://www.9dns.cn/">九云DNS</a>
+    <nav>
+      <a href="https://www.9dns.cn/">首页</a>
+      <a href="https://www.9dns.cn/portal/api-docs">API 文档</a>
+      <a href="https://www.9dns.cn/user/register">注册</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <p class="crumb"><a href="https://www.9dns.cn/">首页</a> / <a href="https://www.9dns.cn/guide/faq">常见问题</a> / 阿里云绑定教程</p>
+  <h1>阿里云服务器绑定已备案二级域名教程</h1>
+  <p class="lead">九云DNS 托管的主域名已完成 ICP 备案，申请的二级域名无需单独备案，解析写入后自动同步到阿里云云解析 DNS，按下面六步即可完成与阿里云服务器的绑定。</p>
+
+  <div class="step"><div class="num">1</div><div><h2>注册并登录用户中心</h2><p>在 <a href="https://www.9dns.cn/user/register">九云DNS 注册账号</a>，登录进入用户中心，充值或订购需要的解析套餐。</p></div></div>
+  <div class="step"><div class="num">2</div><div><h2>选择一个已备案域名</h2><p>在域名列表里选择已接入的备案域名。共享分发按前缀分配、按解析套餐计费；整租域名独享全部前缀空间、按域名整体计费。</p></div></div>
+  <div class="step"><div class="num">3</div><div><h2>提交解析记录</h2><p>记录类型选 <code>A</code>（记录值填阿里云服务器的<strong>公网 IP</strong>）或 <code>CNAME</code>（记录值填目标域名，如已配好 CDN / 对象存储的域名），主机记录填你要的<strong>前缀</strong>，例如 <code>blog</code>。前缀被占用或命中保留规则会直接提示且不扣费，换一个即可。</p></div></div>
+  <div class="step"><div class="num">4</div><div><h2>解析自动同步到阿里云</h2><p>提交后系统自动把解析写入阿里云云解析 DNS，不需要再登录阿里云控制台手动添加记录。重复提交同一次内容只处理一遍，不会重复扣费。</p></div></div>
+  <div class="step"><div class="num">5</div><div><h2>验证解析生效</h2><p>本地执行 <code>ping 你的前缀.主域名</code> 或 <code>nslookup 你的前缀.主域名</code>，返回第 3 步填的服务器公网 IP 即已生效。刚提交时有 TTL 缓存延迟：长期不变的记录建议 3600 秒，需要频繁切换的先降到 60 至 600 秒，切完再调回。</p></div></div>
+  <div class="step"><div class="num">6</div><div><h2>配置阿里云服务器</h2><p>在阿里云控制台为实例的<strong>安全组放行 80 / 443 端口</strong>；Web 服务（Nginx / Apache / 应用）的 server 配置里绑定 <code>server_name 你的前缀.主域名</code>；上线前建议部署 HTTPS 证书。浏览器访问该二级域名看到站点内容即完成绑定。</p></div></div>
+
+  <div class="note">备案一致性提醒：ICP 备案按主域名走，二级域名沿用主域名备案信息的前提是解析目标与备案接入信息一致——请确保服务器部署在备案接入对应的服务商（阿里云）节点上。</div>
+
+  <div class="guide-nav">
+    <a href="https://www.9dns.cn/guide/apply">申请流程 →</a>
+    <a href="https://www.9dns.cn/guide/tencent">腾讯云绑定教程 →</a>
+    <a href="https://www.9dns.cn/guide/wechat-qq">微信QQ内访问说明 →</a>
+    <a href="https://www.9dns.cn/guide/about">备案说明 →</a>
+    <a href="https://www.9dns.cn/guide/faq">常见问题 FAQ →</a>
+    <a href="https://www.9dns.cn/guide/beian-apply">备案二级域名申请指南 →</a>
+    <a href="https://www.9dns.cn/guide/beian-steps">备案二级域名步骤教程 →</a>
+    <a href="https://www.9dns.cn/guide/beian-solutions">备案难点与解决方案 →</a>
+  </div>
+
+  <section class="more">
+    <h2>开始使用</h2>
+    <p><a href="https://www.9dns.cn/user/register">立即注册</a> 选域名、提交前缀，解析同步到阿里云即可绑定服务器；批量接入可查看 <a href="https://www.9dns.cn/portal/api-docs">开放 API 文档</a>。</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>© 2026 九云DNS</span>
+    <a href="https://www.9dns.cn/">首页</a>
+    <a href="https://www.9dns.cn/guide/faq">常见问题</a>
+    <a href="https://www.9dns.cn/portal/api-docs">API 文档</a>
+    <a href="https://www.9dns.cn/sitemap.xml">站点地图</a>
+  </div>
+</footer>
+</body>
+</html>
